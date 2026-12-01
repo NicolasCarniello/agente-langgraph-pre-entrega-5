@@ -1,0 +1,77 @@
+LLM: gemini:gemini-flash-latest | recursion_limit=10 | checkpointer=AsyncSqliteSaver
+
+### Escenario: consigna
+[thread=cliente-102] Usuario: "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?"
+  → [1] El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+  → [2] La herramienta devuelve: {"cliente_id": 102, "cliente": "Lucía Fernández", "pedidos": 3, "total": 14500, "moneda": "ARS", "ultimo_pedido_id": 1047, "detalle": [{"pedido_id": 1031, "fecha": "2026-09-14", "estado": "entregado", "monto": 4200}, {"pedido_id": 1039, "fecha": "2026-10-22", "estado": "entregado", "monto": 6300}, {"pedido_id": 1047, "fecha": "2026-11-18", "estado": "en_camino", "monto": 4000}]}
+  → [3] El agente razona: ya tiene lo necesario → responde.
+Respuesta: "El cliente 102 (Lucía Fernández) tuvo **3 pedidos**, con un total acumulado de **$14.500**."
+(llamadas a herramientas en este turno: 1)
+
+### Escenario: consigna
+[thread=cliente-102] Usuario: "¿Y el último?"
+  → [1] El agente decide usar la herramienta: consultar_pedido(pedido_id=1047)
+  → [2] La herramienta devuelve: {"pedido_id": 1047, "cliente_id": 102, "fecha": "2026-11-18", "estado": "en_camino", "monto": 4000, "moneda": "ARS", "items": ["Bombilla de acero", "Yerba 500 g"]}
+  → [3] El agente razona: ya tiene lo necesario → responde.
+Respuesta: "El último pedido fue el **#1047**, realizado el **18/11/2026**:
+
+* **Estado:** En camino
+* **Monto:** $4.000
+* **Productos:** Bombilla de acero, Yerba 500 g"
+(llamadas a herramientas en este turno: 1)
+
+### Escenario: multipaso
+[thread=multipaso-maria] Usuario: "¿Cuánto gastó en total María González y qué compró en su último pedido?"
+  → [1] El agente decide usar la herramienta: buscar_cliente(consulta='María González')
+  → [2] La herramienta devuelve: {"coincidencias": [{"cliente_id": 205, "nombre": "María González", "email": "maria.gonzalez@example.com", "ciudad": "Rosario"}]}
+  → [3] El agente decide usar la herramienta: buscar_pedidos(cliente_id=205)
+  → [4] La herramienta devuelve un ERROR: {"error": "TIMEOUT", "mensaje": "La base de pedidos no respondió (timeout consultando pedidos del cliente 205).", "accion_sugerida": "Reintentá la misma llamada.", "reintentable": true}
+  → [5] El agente decide usar la herramienta: buscar_pedidos(cliente_id=205)
+  → [6] La herramienta devuelve: {"cliente_id": 205, "cliente": "María González", "pedidos": 2, "total": 18900, "moneda": "ARS", "ultimo_pedido_id": 2026, "detalle": [{"pedido_id": 2010, "fecha": "2026-08-03", "estado": "entregado", "monto": 18900}, {"pedido_id": 2026, "fecha": "2026-11-02", "estado": "cancelado", "monto": 7500}]}
+  → [7] El agente decide usar la herramienta: consultar_pedido(pedido_id=2026)
+  → [8] La herramienta devuelve: {"pedido_id": 2026, "cliente_id": 205, "fecha": "2026-11-02", "estado": "cancelado", "monto": 7500, "moneda": "ARS", "items": ["Funda de celular"]}
+  → [9] El agente razona: ya tiene lo necesario → responde.
+Respuesta: "María González gastó en total **$18.900** (sin contar pedidos cancelados). 
+
+En su último pedido (#2026, realizado el 02/11/2026 por **$7.500**, el cual figura cancelado) compró:
+- **Funda de celular**"
+(llamadas a herramientas en este turno: 4)
+
+### Escenario: aclaracion
+[thread=aclaracion-juan] Usuario: "¿Cuál fue el último pedido de Juan Pérez y cuánto salió?"
+  → [1] El agente decide usar la herramienta: buscar_cliente(consulta='Juan Pérez')
+  → [2] La herramienta devuelve: {"coincidencias": [{"cliente_id": 311, "nombre": "Juan Pérez", "email": "juan.perez@example.com", "ciudad": "Córdoba"}, {"cliente_id": 318, "nombre": "Juan Pérez", "email": "jperez@example.com", "ciudad": "Mendoza"}], "aviso": "Hay varias coincidencias: preguntale al usuario cuál es antes de seguir."}
+  → [3] El agente razona: ya tiene lo necesario → responde.
+Respuesta: "Encontré dos clientes con el nombre Juan Pérez. ¿A cuál de los dos te referís?
+
+1. **Juan Pérez** - Córdoba (`juan.perez@example.com`)
+2. **Juan Pérez** - Mendoza (`jperez@example.com`)"
+(llamadas a herramientas en este turno: 1)
+
+### Escenario: aclaracion
+[thread=aclaracion-juan] Usuario: "El de Mendoza."
+  → [1] El agente decide usar la herramienta: buscar_pedidos(cliente_id=318)
+  → [2] La herramienta devuelve: {"cliente_id": 318, "cliente": "Juan Pérez", "pedidos": 2, "total": 15850, "moneda": "ARS", "ultimo_pedido_id": 3185, "detalle": [{"pedido_id": 3180, "fecha": "2026-07-30", "estado": "entregado", "monto": 3100}, {"pedido_id": 3185, "fecha": "2026-11-25", "estado": "en_camino", "monto": 12750}]}
+  → [3] El agente decide usar la herramienta: consultar_pedido(pedido_id=3185)
+  → [4] La herramienta devuelve: {"pedido_id": 3185, "cliente_id": 318, "fecha": "2026-11-25", "estado": "en_camino", "monto": 12750, "moneda": "ARS", "items": ["Lámpara de escritorio", "Lámpara LED"]}
+  → [5] El agente razona: ya tiene lo necesario → responde.
+Respuesta: "El último pedido de Juan Pérez (Mendoza) fue el **#3185**, realizado el 25 de noviembre de 2026, por un total de **$12.750**. 
+
+Actualmente se encuentra **en camino** e incluye:
+- Lámpara de escritorio
+- Lámpara LED"
+(llamadas a herramientas en este turno: 2)
+
+### Escenario: memoria
+[thread=cliente-102] Usuario: "¿Me recordás de qué cliente estábamos hablando y cuánto sumaban sus pedidos?"
+  → [1] El agente razona: ya tiene lo necesario → responde.
+Respuesta: "Estábamos hablando de **Lucía Fernández** (ID 102). En total tiene **3 pedidos** que suman **$14.500**."
+(llamadas a herramientas en este turno: 0)
+
+### Control: thread nuevo, sin memoria
+[thread=thread-nuevo] Usuario: "¿Me recordás de qué cliente estábamos hablando y cuánto sumaban sus pedidos?"
+  → [1] El agente razona: ya tiene lo necesario → responde.
+Respuesta: "Todavía no mencionamos a ningún cliente en esta conversación. 
+
+¿Me decís el nombre, apellido, email o ID del cliente que querés consultar para que busque sus pedidos?"
+(llamadas a herramientas en este turno: 0)

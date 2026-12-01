@@ -1,0 +1,537 @@
+{
+  "llm": "gemini:gemini-flash-latest",
+  "recursion_limit": 10,
+  "checkpointer": "AsyncSqliteSaver",
+  "todas_ok": true,
+  "escenarios": [
+    {
+      "escenario": "consigna",
+      "ok": true,
+      "detalle": "respondió 3 pedidos / $14.500 y, en el mismo thread, entendió '¿y el último?'",
+      "turnos": [
+        {
+          "thread_id": "cliente-102",
+          "pregunta": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?",
+          "eventos": [
+            {
+              "paso": 0,
+              "nodo": "usuario",
+              "tipo": "usuario",
+              "contenido": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?",
+              "herramienta": null,
+              "error": false
+            },
+            {
+              "paso": 1,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "cliente_id": 102
+                },
+                "razonamiento": null
+              },
+              "herramienta": "buscar_pedidos",
+              "error": false
+            },
+            {
+              "paso": 2,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 102,
+                "cliente": "Lucía Fernández",
+                "pedidos": 3,
+                "total": 14500,
+                "moneda": "ARS",
+                "ultimo_pedido_id": 1047,
+                "detalle": [
+                  {
+                    "pedido_id": 1031,
+                    "fecha": "2026-09-14",
+                    "estado": "entregado",
+                    "monto": 4200
+                  },
+                  {
+                    "pedido_id": 1039,
+                    "fecha": "2026-10-22",
+                    "estado": "entregado",
+                    "monto": 6300
+                  },
+                  {
+                    "pedido_id": 1047,
+                    "fecha": "2026-11-18",
+                    "estado": "en_camino",
+                    "monto": 4000
+                  }
+                ]
+              },
+              "herramienta": "buscar_pedidos",
+              "error": false
+            },
+            {
+              "paso": 3,
+              "nodo": "agent",
+              "tipo": "respuesta",
+              "contenido": "El cliente 102 (Lucía Fernández) tuvo **3 pedidos**, con un total acumulado de **$14.500**.",
+              "herramienta": null,
+              "error": false
+            }
+          ],
+          "respuesta": "El cliente 102 (Lucía Fernández) tuvo **3 pedidos**, con un total acumulado de **$14.500**.",
+          "llamadas_herramientas": 1,
+          "inicio": "2026-12-01T20:29:28"
+        },
+        {
+          "thread_id": "cliente-102",
+          "pregunta": "¿Y el último?",
+          "eventos": [
+            {
+              "paso": 0,
+              "nodo": "usuario",
+              "tipo": "usuario",
+              "contenido": "¿Y el último?",
+              "herramienta": null,
+              "error": false
+            },
+            {
+              "paso": 1,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "pedido_id": 1047
+                },
+                "razonamiento": null
+              },
+              "herramienta": "consultar_pedido",
+              "error": false
+            },
+            {
+              "paso": 2,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "pedido_id": 1047,
+                "cliente_id": 102,
+                "fecha": "2026-11-18",
+                "estado": "en_camino",
+                "monto": 4000,
+                "moneda": "ARS",
+                "items": [
+                  "Bombilla de acero",
+                  "Yerba 500 g"
+                ]
+              },
+              "herramienta": "consultar_pedido",
+              "error": false
+            },
+            {
+              "paso": 3,
+              "nodo": "agent",
+              "tipo": "respuesta",
+              "contenido": "El último pedido fue el **#1047**, realizado el **18/11/2026**:\n\n* **Estado:** En camino\n* **Monto:** $4.000\n* **Productos:** Bombilla de acero, Yerba 500 g",
+              "herramienta": null,
+              "error": false
+            }
+          ],
+          "respuesta": "El último pedido fue el **#1047**, realizado el **18/11/2026**:\n\n* **Estado:** En camino\n* **Monto:** $4.000\n* **Productos:** Bombilla de acero, Yerba 500 g",
+          "llamadas_herramientas": 1,
+          "inicio": "2026-12-01T20:29:44"
+        }
+      ]
+    },
+    {
+      "escenario": "multipaso",
+      "ok": true,
+      "detalle": "4 llamadas a herramientas (buscar_cliente → buscar_pedidos → buscar_pedidos → consultar_pedido), con reintento tras TIMEOUT",
+      "turnos": [
+        {
+          "thread_id": "multipaso-maria",
+          "pregunta": "¿Cuánto gastó en total María González y qué compró en su último pedido?",
+          "eventos": [
+            {
+              "paso": 0,
+              "nodo": "usuario",
+              "tipo": "usuario",
+              "contenido": "¿Cuánto gastó en total María González y qué compró en su último pedido?",
+              "herramienta": null,
+              "error": false
+            },
+            {
+              "paso": 1,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "consulta": "María González"
+                },
+                "razonamiento": null
+              },
+              "herramienta": "buscar_cliente",
+              "error": false
+            },
+            {
+              "paso": 2,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "coincidencias": [
+                  {
+                    "cliente_id": 205,
+                    "nombre": "María González",
+                    "email": "maria.gonzalez@example.com",
+                    "ciudad": "Rosario"
+                  }
+                ]
+              },
+              "herramienta": "buscar_cliente",
+              "error": false
+            },
+            {
+              "paso": 3,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "cliente_id": 205
+                },
+                "razonamiento": null
+              },
+              "herramienta": "buscar_pedidos",
+              "error": false
+            },
+            {
+              "paso": 4,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "error": "TIMEOUT",
+                "mensaje": "La base de pedidos no respondió (timeout consultando pedidos del cliente 205).",
+                "accion_sugerida": "Reintentá la misma llamada.",
+                "reintentable": true
+              },
+              "herramienta": "buscar_pedidos",
+              "error": true
+            },
+            {
+              "paso": 5,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "cliente_id": 205
+                },
+                "razonamiento": null
+              },
+              "herramienta": "buscar_pedidos",
+              "error": false
+            },
+            {
+              "paso": 6,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 205,
+                "cliente": "María González",
+                "pedidos": 2,
+                "total": 18900,
+                "moneda": "ARS",
+                "ultimo_pedido_id": 2026,
+                "detalle": [
+                  {
+                    "pedido_id": 2010,
+                    "fecha": "2026-08-03",
+                    "estado": "entregado",
+                    "monto": 18900
+                  },
+                  {
+                    "pedido_id": 2026,
+                    "fecha": "2026-11-02",
+                    "estado": "cancelado",
+                    "monto": 7500
+                  }
+                ]
+              },
+              "herramienta": "buscar_pedidos",
+              "error": false
+            },
+            {
+              "paso": 7,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "pedido_id": 2026
+                },
+                "razonamiento": null
+              },
+              "herramienta": "consultar_pedido",
+              "error": false
+            },
+            {
+              "paso": 8,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "pedido_id": 2026,
+                "cliente_id": 205,
+                "fecha": "2026-11-02",
+                "estado": "cancelado",
+                "monto": 7500,
+                "moneda": "ARS",
+                "items": [
+                  "Funda de celular"
+                ]
+              },
+              "herramienta": "consultar_pedido",
+              "error": false
+            },
+            {
+              "paso": 9,
+              "nodo": "agent",
+              "tipo": "respuesta",
+              "contenido": "María González gastó en total **$18.900** (sin contar pedidos cancelados). \n\nEn su último pedido (#2026, realizado el 02/11/2026 por **$7.500**, el cual figura cancelado) compró:\n- **Funda de celular**",
+              "herramienta": null,
+              "error": false
+            }
+          ],
+          "respuesta": "María González gastó en total **$18.900** (sin contar pedidos cancelados). \n\nEn su último pedido (#2026, realizado el 02/11/2026 por **$7.500**, el cual figura cancelado) compró:\n- **Funda de celular**",
+          "llamadas_herramientas": 4,
+          "inicio": "2026-12-01T20:30:07"
+        }
+      ]
+    },
+    {
+      "escenario": "aclaracion",
+      "ok": true,
+      "detalle": "pidió aclaración ante dos 'Juan Pérez' y continuó con la respuesta del usuario",
+      "turnos": [
+        {
+          "thread_id": "aclaracion-juan",
+          "pregunta": "¿Cuál fue el último pedido de Juan Pérez y cuánto salió?",
+          "eventos": [
+            {
+              "paso": 0,
+              "nodo": "usuario",
+              "tipo": "usuario",
+              "contenido": "¿Cuál fue el último pedido de Juan Pérez y cuánto salió?",
+              "herramienta": null,
+              "error": false
+            },
+            {
+              "paso": 1,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "consulta": "Juan Pérez"
+                },
+                "razonamiento": null
+              },
+              "herramienta": "buscar_cliente",
+              "error": false
+            },
+            {
+              "paso": 2,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "coincidencias": [
+                  {
+                    "cliente_id": 311,
+                    "nombre": "Juan Pérez",
+                    "email": "juan.perez@example.com",
+                    "ciudad": "Córdoba"
+                  },
+                  {
+                    "cliente_id": 318,
+                    "nombre": "Juan Pérez",
+                    "email": "jperez@example.com",
+                    "ciudad": "Mendoza"
+                  }
+                ],
+                "aviso": "Hay varias coincidencias: preguntale al usuario cuál es antes de seguir."
+              },
+              "herramienta": "buscar_cliente",
+              "error": false
+            },
+            {
+              "paso": 3,
+              "nodo": "agent",
+              "tipo": "respuesta",
+              "contenido": "Encontré dos clientes con el nombre Juan Pérez. ¿A cuál de los dos te referís?\n\n1. **Juan Pérez** - Córdoba (`juan.perez@example.com`)\n2. **Juan Pérez** - Mendoza (`jperez@example.com`)",
+              "herramienta": null,
+              "error": false
+            }
+          ],
+          "respuesta": "Encontré dos clientes con el nombre Juan Pérez. ¿A cuál de los dos te referís?\n\n1. **Juan Pérez** - Córdoba (`juan.perez@example.com`)\n2. **Juan Pérez** - Mendoza (`jperez@example.com`)",
+          "llamadas_herramientas": 1,
+          "inicio": "2026-12-01T20:30:39"
+        },
+        {
+          "thread_id": "aclaracion-juan",
+          "pregunta": "El de Mendoza.",
+          "eventos": [
+            {
+              "paso": 0,
+              "nodo": "usuario",
+              "tipo": "usuario",
+              "contenido": "El de Mendoza.",
+              "herramienta": null,
+              "error": false
+            },
+            {
+              "paso": 1,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "cliente_id": 318
+                },
+                "razonamiento": null
+              },
+              "herramienta": "buscar_pedidos",
+              "error": false
+            },
+            {
+              "paso": 2,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 318,
+                "cliente": "Juan Pérez",
+                "pedidos": 2,
+                "total": 15850,
+                "moneda": "ARS",
+                "ultimo_pedido_id": 3185,
+                "detalle": [
+                  {
+                    "pedido_id": 3180,
+                    "fecha": "2026-07-30",
+                    "estado": "entregado",
+                    "monto": 3100
+                  },
+                  {
+                    "pedido_id": 3185,
+                    "fecha": "2026-11-25",
+                    "estado": "en_camino",
+                    "monto": 12750
+                  }
+                ]
+              },
+              "herramienta": "buscar_pedidos",
+              "error": false
+            },
+            {
+              "paso": 3,
+              "nodo": "agent",
+              "tipo": "llamada_herramienta",
+              "contenido": {
+                "argumentos": {
+                  "pedido_id": 3185
+                },
+                "razonamiento": null
+              },
+              "herramienta": "consultar_pedido",
+              "error": false
+            },
+            {
+              "paso": 4,
+              "nodo": "tools",
+              "tipo": "observacion",
+              "contenido": {
+                "pedido_id": 3185,
+                "cliente_id": 318,
+                "fecha": "2026-11-25",
+                "estado": "en_camino",
+                "monto": 12750,
+                "moneda": "ARS",
+                "items": [
+                  "Lámpara de escritorio",
+                  "Lámpara LED"
+                ]
+              },
+              "herramienta": "consultar_pedido",
+              "error": false
+            },
+            {
+              "paso": 5,
+              "nodo": "agent",
+              "tipo": "respuesta",
+              "contenido": "El último pedido de Juan Pérez (Mendoza) fue el **#3185**, realizado el 25 de noviembre de 2026, por un total de **$12.750**. \n\nActualmente se encuentra **en camino** e incluye:\n- Lámpara de escritorio\n- Lámpara LED",
+              "herramienta": null,
+              "error": false
+            }
+          ],
+          "respuesta": "El último pedido de Juan Pérez (Mendoza) fue el **#3185**, realizado el 25 de noviembre de 2026, por un total de **$12.750**. \n\nActualmente se encuentra **en camino** e incluye:\n- Lámpara de escritorio\n- Lámpara LED",
+          "llamadas_herramientas": 2,
+          "inicio": "2026-12-01T20:30:56"
+        }
+      ]
+    },
+    {
+      "escenario": "memoria",
+      "ok": true,
+      "detalle": "con un checkpointer nuevo sobre el mismo SQLite, recordó la sesión anterior",
+      "turnos": [
+        {
+          "thread_id": "cliente-102",
+          "pregunta": "¿Me recordás de qué cliente estábamos hablando y cuánto sumaban sus pedidos?",
+          "eventos": [
+            {
+              "paso": 0,
+              "nodo": "usuario",
+              "tipo": "usuario",
+              "contenido": "¿Me recordás de qué cliente estábamos hablando y cuánto sumaban sus pedidos?",
+              "herramienta": null,
+              "error": false
+            },
+            {
+              "paso": 1,
+              "nodo": "agent",
+              "tipo": "respuesta",
+              "contenido": "Estábamos hablando de **Lucía Fernández** (ID 102). En total tiene **3 pedidos** que suman **$14.500**.",
+              "herramienta": null,
+              "error": false
+            }
+          ],
+          "respuesta": "Estábamos hablando de **Lucía Fernández** (ID 102). En total tiene **3 pedidos** que suman **$14.500**.",
+          "llamadas_herramientas": 0,
+          "inicio": "2026-12-01T20:31:27"
+        }
+      ]
+    },
+    {
+      "escenario": "control_sin_memoria",
+      "ok": true,
+      "turnos": [
+        {
+          "thread_id": "thread-nuevo",
+          "pregunta": "¿Me recordás de qué cliente estábamos hablando y cuánto sumaban sus pedidos?",
+          "eventos": [
+            {
+              "paso": 0,
+              "nodo": "usuario",
+              "tipo": "usuario",
+              "contenido": "¿Me recordás de qué cliente estábamos hablando y cuánto sumaban sus pedidos?",
+              "herramienta": null,
+              "error": false
+            },
+            {
+              "paso": 1,
+              "nodo": "agent",
+              "tipo": "respuesta",
+              "contenido": "Todavía no mencionamos a ningún cliente en esta conversación. \n\n¿Me decís el nombre, apellido, email o ID del cliente que querés consultar para que busque sus pedidos?",
+              "herramienta": null,
+              "error": false
+            }
+          ],
+          "respuesta": "Todavía no mencionamos a ningún cliente en esta conversación. \n\n¿Me decís el nombre, apellido, email o ID del cliente que querés consultar para que busque sus pedidos?",
+          "llamadas_herramientas": 0,
+          "inicio": "2026-12-01T20:31:33"
+        }
+      ]
+    }
+  ]
+}
