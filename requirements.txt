@@ -1,0 +1,16 @@
+# Mismas dependencias que pyproject.toml (para instalar con venv + pip)
+langgraph>=1.0
+langgraph-checkpoint-sqlite>=3.0
+aiosqlite>=0.20
+langchain-core>=1.0
+langchain-google-genai>=4.0
+pydantic>=2.7
+python-dotenv>=1.0
+# desarrollo
+pytest>=8.0
+pytest-asyncio>=0.24
+mypy>=1.10
+ruff>=0.5
+# Opcionales según LLM_PROVIDER:
+# langchain-openai>=1.0      (LLM_PROVIDER=openai)
+# langchain-anthropic>=1.0   (LLM_PROVIDER=anthropic)
